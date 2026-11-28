@@ -28,7 +28,8 @@ static void siginfo_handler(int signo, siginfo_t *info, void *ucontext) {
                        signo,
                        (int)info->si_pid,
                        (unsigned int)info->si_uid,
-           info->si    ,                    info->si_value.sival_int);
+                       info->si_code,
+                       info->si_value.sival_int);
     if (len > 0) {
         (void)write(STDOUT_FILENO, buf, (size_t)len);
     }
