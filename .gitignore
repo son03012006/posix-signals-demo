@@ -1,0 +1,8 @@
+*.o
+src/demo_signal_vs_sigaction
+src/demo_block_pending
+src/demo_unblock_nested
+src/demo_proc_sigchld
+src/controller
+*.core
+.DS_Store
