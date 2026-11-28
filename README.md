@@ -1,4 +1,4 @@
-E2037 - Topic 19: POSIX Signal Handling (`signal` and `sigaction`)
+CE2037 - Topic 19: POSIX Signal Handling (`signal` and `sigaction`)
 
 This project is developed for the **CE2037 - System Programming** course at **Vietnam-Korea University of Information and Communication Technology (VKU)**.
 
