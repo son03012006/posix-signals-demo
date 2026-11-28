@@ -35,3 +35,4 @@ cat << 'EOF'
 - Test Unblocked & SA_NODEFER nested:
   ./src/demo_unblock_nested nest
   (Trong terminal khac: goi lien tiep ./src/controller <PID> SIGUSR1)
+EOF
