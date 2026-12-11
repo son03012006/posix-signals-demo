@@ -1,73 +1,193 @@
-## Topic 19: POSIX Signal Handling (`signal` and `sigaction`)
+# Topic 19: POSIX Signal Handling (`signal` and `sigaction`)
 
-The project demonstrates POSIX signal handling mechanisms and related process control techniques using C on **NetBSD 10.1**.
+## 1. Introduction
 
-## Project Structure
+This project demonstrates POSIX signal handling mechanisms and related process control techniques using the C programming language on **NetBSD 10.1**.
 
-- `src/Makefile`: Builds POSIX-compliant C programs using `-Wall -Wextra -O2 -D_POSIX_C_SOURCE=200809L`.
-- `src/demo_signal_vs_sigaction.c`: Compares `signal()` and `sigaction()`, demonstrates `SA_RESTART`, `EINTR`, and `SA_SIGINFO` with `siginfo_t`.
-- `src/demo_block_pending.c`: Demonstrates signal blocking and unblocking (`sigprocmask`), pending signals (`sigpending`), waiting for signals (`sigsuspend`), and the limitations of `SIGKILL` and `SIGSTOP`.
-- `src/demo_unblock_nested.c`: Demonstrates unblocked signals, `volatile sig_atomic_t`, and nested signal handling with `SA_NODEFER`.
-- `src/demo_proc_sigchld.c`: Handles `SIGCHLD`, reaps child processes using `waitpid(..., WNOHANG)`, preserves and restores `errno`, and demonstrates process groups and sessions using `setpgid()`, `getpgrp()`, and `getsid()`.
-- `src/controller.c`: Sends signals using `kill()` and `sigqueue()`.
-- `scripts/run_demos.sh`: Builds the programs, runs the `SIGCHLD` demonstration, and displays instructions for interactive demonstrations.
+The project focuses on understanding how processes receive, block, handle, and respond to signals, as well as how parent processes manage child processes.
 
-## Requirements
+## 2. Project Structure
+
+```text
+posix-signals-demo/
+├── docs/
+│   └── demo_proc_sigchld.log
+├── scripts/
+│   └── run_demos.sh
+├── src/
+│   ├── Makefile
+│   ├── demo_signal_vs_sigaction.c
+│   ├── demo_block_pending.c
+│   ├── demo_unblock_nested.c
+│   ├── demo_proc_sigchld.c
+│   └── controller.c
+└── README.md
+```
+
+### Source Files
+
+| File | Description |
+|---|---|
+| `demo_signal_vs_sigaction.c` | Compares `signal()` and `sigaction()`, demonstrates `SA_RESTART`, `EINTR`, and `SA_SIGINFO`. |
+| `demo_block_pending.c` | Demonstrates signal blocking, pending signals, `sigpending()`, and `sigsuspend()`. |
+| `demo_unblock_nested.c` | Demonstrates unblocked signals and nested signal handling using `SA_NODEFER`. |
+| `demo_proc_sigchld.c` | Demonstrates `SIGCHLD`, child process management, `waitpid()`, and process groups. |
+| `controller.c` | Sends signals to target processes using `kill()` and `sigqueue()`. |
+| `Makefile` | Compiles all demonstration programs. |
+| `run_demos.sh` | Builds the programs, runs the automatic demonstration, and displays manual testing instructions. |
+
+## 3. Requirements
 
 - Operating System: NetBSD 10.1
 - Programming Language: C
 - Standard: POSIX.1-2008
-- Build Tools: GCC and Make
+- Compiler: GCC or a compatible C compiler
+- Build Tool: Make
 
-## Build
+## 4. Build
 
-Navigate to the source directory and compile the programs:
+Navigate to the project directory and compile all programs:
 
-```bash
+```sh
 cd src
 make
 ```
 
-## Run
+To remove the generated executables:
 
-Return to the project root directory and run the demonstration script:
+```sh
+make clean
+```
 
-```bash
+## 5. Run
+
+Return to the project root directory and execute the demonstration script:
+
+```sh
 cd ..
 sh scripts/run_demos.sh
 ```
 
-## Demonstrations
+The script automatically builds all programs, runs the `SIGCHLD` demonstration, and displays commands for interactive demonstrations.
 
-### 1. Signal Handling
+## 6. Demonstrations
 
-- Compare `signal()` and `sigaction()`.
-- Demonstrate `SA_RESTART` and interrupted system calls (`EINTR`).
-- Retrieve signal sender information using `SA_SIGINFO`.
-- Send signals using `kill()` and `sigqueue()`.
+### 6.1. Signal and Signal Handling
 
-### 2. Signal Blocking and Pending Signals
+Program: `demo_signal_vs_sigaction.c`
 
-- Block and unblock signals using `sigprocmask()`.
-- Check pending signals using `sigpending()`.
-- Temporarily change the signal mask using `sigsuspend()`.
-- Demonstrate the restrictions of `SIGKILL` and `SIGSTOP`.
+This demonstration covers:
 
-### 3. Nested Signal Handling
+- Comparing the traditional `signal()` function with `sigaction()`.
+- Using `SA_RESTART` to automatically restart certain interrupted system calls.
+- Handling `EINTR` when a system call is interrupted by a signal.
+- Using `SA_SIGINFO` to receive additional information about the signal sender.
+- Sending signals with `kill()` and `sigqueue()`.
 
-- Handle unblocked signals.
-- Use `volatile sig_atomic_t` for signal-related flags.
-- Demonstrate nested signal handling with `SA_NODEFER`.
+Run the program:
 
-### 4. SIGCHLD and Process Groups
+```sh
+cd src
+./demo_signal_vs_sigaction norestart
+```
 
-- Create child processes using `fork()`.
-- Create separate process groups using `setpgid()`.
-- Handle child termination using `SIGCHLD`.
-- Collect terminated child processes using `waitpid()` with `WNOHANG`.
-- Display process IDs, process group IDs, and session IDs.
+Other supported modes:
 
-## Group Members
+```sh
+./demo_signal_vs_sigaction restart
+./demo_signal_vs_sigaction legacy
+./demo_signal_vs_sigaction siginfo
+```
+
+Use another terminal to send a signal:
+
+```sh
+./controller <PID> SIGUSR1
+```
+
+For the `siginfo` mode, send a signal with an integer value:
+
+```sh
+./controller <PID> sigqueue 108
+```
+
+Replace `<PID>` with the process ID displayed by the demonstration program.
+
+### 6.2. Signal Blocking and Pending Signals
+
+Program: `demo_block_pending.c`
+
+This demonstration covers:
+
+- Blocking and unblocking signals using `sigprocmask()`.
+- Checking pending signals using `sigpending()`.
+- Temporarily changing the signal mask using `sigsuspend()`.
+- Understanding why `SIGKILL` and `SIGSTOP` cannot be caught, ignored, or blocked.
+
+Run the program:
+
+```sh
+cd src
+./demo_block_pending
+```
+
+While the program is running, use another terminal:
+
+```sh
+./controller <PID> SIGUSR1
+./controller <PID> SIGUSR2
+```
+
+The program displays the pending signal status and demonstrates how blocked signals are handled after unblocking.
+
+### 6.3. Unblocked and Nested Signal Handling
+
+Program: `demo_unblock_nested.c`
+
+This demonstration covers:
+
+- Handling signals that are not blocked.
+- Using `volatile sig_atomic_t` for signal-related state.
+- Demonstrating nested signal handling with `SA_NODEFER`.
+
+Run the program:
+
+```sh
+cd src
+./demo_unblock_nested nest
+```
+
+While the program is running, send `SIGUSR1` multiple times from another terminal:
+
+```sh
+./controller <PID> SIGUSR1
+```
+
+Sending another `SIGUSR1` while the handler is executing demonstrates nested signal handling.
+
+### 6.4. SIGCHLD and Process Groups
+
+Program: `demo_proc_sigchld.c`
+
+This demonstration covers:
+
+- Creating child processes using `fork()`.
+- Creating separate process groups using `setpgid()`.
+- Handling child termination using `SIGCHLD`.
+- Reaping terminated child processes using `waitpid()` with `WNOHANG`.
+- Preserving and restoring `errno` in the signal handler.
+- Displaying process IDs (PID), process group IDs (PGID), and session IDs (SID).
+
+Run the program:
+
+```sh
+cd src
+./demo_proc_sigchld
+```
+
+The parent process creates three child processes, monitors their termination, and collects their exit statuses.
+
+## 7. Group Members
 
 | No. | Full Name | Student ID |
 |---|---|---|
@@ -76,9 +196,8 @@ sh scripts/run_demos.sh
 | 3 | Tran Thi Thanh Nguyet | 24IT183 |
 | 4 | Tran Le Quang Trong | 24IT288 |
 
-## University
+## 8. University
 
-Vietnam-Korea University of Information and Communication Technology (VKU)
+**Vietnam-Korea University of Information and Communication Technology (VKU)**
 
 The University of Danang
-
