@@ -10,8 +10,10 @@ mkdir -p "$DOC_DIR"
 echo "=== [1] Build all binaries in src ==="
 (cd "$SRC_DIR" && make)
 
+echo ""
 echo "=== [2] Run SIGCHLD & Process Group demo ==="
-"$SRC_DIR/demo_proc_sigchld" | tee "$DOC_DIR/demo_proc_sigchld.log"
+"$SRC_DIR/demo_proc_sigchld" > "$DOC_DIR/demo_proc_sigchld.log"
+cat "$DOC_DIR/demo_proc_sigchld.log"
 
 echo ""
 echo "=== [3] Quick interactive commands for manual/2-terminal demo ==="
@@ -36,3 +38,4 @@ cat << 'EOF'
   ./src/demo_unblock_nested nest
   (Trong terminal khac: goi lien tiep ./src/controller <PID> SIGUSR1)
 EOF
+
