@@ -1,4 +1,4 @@
-# Topic 19: POSIX Signal Handling (`signal` and `sigaction`)
+# Topic 19: Implement and Demo for Signals Handler: signal and sigaction (`blocked` and `unblocked signals`)
 
 ## 1. Introduction
 
