@@ -107,15 +107,15 @@ int main(void) {
         perror("sigprocmask SIG_BLOCK");
         return 1;
     }
-    printf("Da BLOCK SIGUSR1 va SIGUSR2 trong 6 giay. Hay gui SIGUSR1 va/hoac SIGUSR2 ngay bay gio!\n");
+    printf("Da BLOCK SIGUSR1 va SIGUSR2 trong 15 giay. Hay gui SIGUSR1 va/hoac SIGUSR2 ngay bay gio!\n");
     fflush(stdout);
 
-    for (int i = 1; i <= 6; i++) {
+    for (int i = 1; i <= 15; i++) {
         sleep(1);
         print_pending("Dang block");
     }
 
-    printf("Het 6 giay. sigsuspend(): chi mo SIGUSR1, SIGUSR2 van bi BLOCK...\n");
+    printf("Het 15 giay. sigsuspend(): chi mo SIGUSR1, SIGUSR2 van bi BLOCK...\n");
     printf("(Neu SIGUSR1 da pending, no duoc giao ngay; neu chua, hay gui SIGUSR1 de danh thuc.)\n");
     fflush(stdout);
 
