@@ -10,6 +10,24 @@
 
 static volatile sig_atomic_t reaped_children = 0;
 
+static void put_str(const char *s) {
+    size_t n = 0;
+    while (s[n]) n++;
+    (void)write(STDOUT_FILENO, s, n);
+}
+
+static void put_int(long v) {
+    char buf[24];
+    int i = (int)sizeof(buf);
+    unsigned long u = (v < 0) ? 0UL - (unsigned long)v : (unsigned long)v;
+    do {
+        buf[--i] = (char)('0' + u % 10);
+        u /= 10;
+    } while (u);
+    if (v < 0) buf[--i] = '-';
+    (void)write(STDOUT_FILENO, buf + i, sizeof(buf) - (size_t)i);
+}
+
 static void on_sigchld(int signo) {
     (void)signo;
     int saved_errno = errno;
@@ -18,14 +36,11 @@ static void on_sigchld(int signo) {
 
     while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
         reaped_children++;
-        char buf[160];
-        int len = snprintf(buf, sizeof(buf),
-                           "  -> [SIGCHLD] Thu gom child PID=%d (exit=%d)\n",
-                           (int)pid,
-                           WIFEXITED(status) ? WEXITSTATUS(status) : -1);
-        if (len > 0) {
-            (void)write(STDOUT_FILENO, buf, (size_t)len);
-        }
+        put_str("  -> [SIGCHLD] Thu gom child PID=");
+        put_int((long)pid);
+        put_str(" (exit=");
+        put_int(WIFEXITED(status) ? WEXITSTATUS(status) : -1);
+        put_str(")\n");
     }
     errno = saved_errno;
 }

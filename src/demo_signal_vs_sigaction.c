@@ -20,19 +20,39 @@ static void simple_sa_handler(int signo) {
     (void)write(STDOUT_FILENO, msg, sizeof(msg) - 1);
 }
 
+static void put_str(const char *s) {
+    size_t n = 0;
+    while (s[n]) n++;
+    (void)write(STDOUT_FILENO, s, n);
+}
+
+static void put_int(long v) {
+    char buf[24];
+    int i = (int)sizeof(buf);
+    unsigned long u = (v < 0) ? 0UL - (unsigned long)v : (unsigned long)v;
+    do {
+        buf[--i] = (char)('0' + u % 10);
+        u /= 10;
+    } while (u);
+    if (v < 0) buf[--i] = '-';
+    (void)write(STDOUT_FILENO, buf + i, sizeof(buf) - (size_t)i);
+}
+
 static void siginfo_handler(int signo, siginfo_t *info, void *ucontext) {
     (void)ucontext;
-    char buf[256];
-    int len = snprintf(buf, sizeof(buf),
-                       "[SA_SIGINFO] signo=%d, sender_pid=%d, sender_uid=%u, si_code=%d, val=%d\n",
-                       signo,
-                       (int)info->si_pid,
-                       (unsigned int)info->si_uid,
-                       info->si_code,
-                       info->si_value.sival_int);
-    if (len > 0) {
-        (void)write(STDOUT_FILENO, buf, (size_t)len);
-    }
+    int saved_errno = errno;
+    put_str("[SA_SIGINFO] signo=");
+    put_int(signo);
+    put_str(", sender_pid=");
+    put_int((long)info->si_pid);
+    put_str(", sender_uid=");
+    put_int((long)info->si_uid);
+    put_str(", si_code=");
+    put_int(info->si_code);
+    put_str(", val=");
+    put_int(info->si_value.sival_int);
+    put_str("\n");
+    errno = saved_errno;
 }
 
 int main(int argc, char *argv[]) {
