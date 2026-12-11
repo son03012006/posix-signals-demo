@@ -1,13 +1,13 @@
-Parent PID=1279, PGID=2425, SID=1237
+Parent PID=1995, PGID=1973, SID=1237
 [Parent 1s] Dang cho/lam viec... da thu gom 0 con
-  [Child #2] PID=716, PGID=716 - chay 2s roi thoat
-  [Child #3] PID=2360, PGID=2360 - chay 3s roi thoat
-  [Child #1] PID=2300, PGID=2300 - chay 1s roi thoat
+  [Child #1] PID=2047, PGID=2047 - chay 1s roi thoat
+  [Child #2] PID=3129, PGID=3129 - chay 2s roi thoat
+  [Child #3] PID=1484, PGID=1484 - chay 3s roi thoat
 [Parent 2s] Dang cho/lam viec... da thu gom 0 con
-  -> [SIGCHLD] Thu gom child PID=2300 (exit=11)
+  -> [SIGCHLD] Thu gom child PID=2047 (exit=11)
 [Parent 3s] Dang cho/lam viec... da thu gom 1 con
-  -> [SIGCHLD] Thu gom child PID=716 (exit=12)
+  -> [SIGCHLD] Thu gom child PID=3129 (exit=12)
 [Parent 4s] Dang cho/lam viec... da thu gom 2 con
-  -> [SIGCHLD] Thu gom child PID=2360 (exit=13)
+  -> [SIGCHLD] Thu gom child PID=1484 (exit=13)
 [Parent 5s] Dang cho/lam viec... da thu gom 3 con
 Hoan tat demo SIGCHLD & Process Group. Tong con da thu gom = 3
