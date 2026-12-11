@@ -29,10 +29,12 @@ static void on_sigusr2(int signo) {
 
 static void print_pending(const char *tag) {
     sigset_t pend;
+
     if (sigpending(&pend) == -1) {
         perror("sigpending");
         return;
     }
+
     printf("[%s] Pending: SIGUSR1=%d, SIGUSR2=%d\n",
            tag,
            sigismember(&pend, SIGUSR1),
@@ -47,12 +49,16 @@ static void test_uncatchable(void) {
     sigemptyset(&sa.sa_mask);
 
     printf("--- Thu voi SIGKILL / SIGSTOP ---\n");
+
     if (sigaction(SIGKILL, &sa, NULL) == -1)
         printf("sigaction(SIGKILL, SIG_IGN) that bai: %s\n", strerror(errno));
+
     if (sigaction(SIGSTOP, &sa, NULL) == -1)
         printf("sigaction(SIGSTOP, SIG_IGN) that bai: %s\n", strerror(errno));
+
     if (signal(SIGKILL, SIG_IGN) == SIG_ERR)
         printf("signal(SIGKILL, SIG_IGN) that bai: %s\n", strerror(errno));
+
     if (signal(SIGSTOP, SIG_IGN) == SIG_ERR)
         printf("signal(SIGSTOP, SIG_IGN) that bai: %s\n", strerror(errno));
 
@@ -60,19 +66,23 @@ static void test_uncatchable(void) {
     sigemptyset(&s);
     sigaddset(&s, SIGKILL);
     sigaddset(&s, SIGSTOP);
-    int r = sigprocmask(SIG_BLOCK, &s, NULL);
-    if (r == -1) {
+
+    if (sigprocmask(SIG_BLOCK, &s, NULL) == -1) {
         perror("sigprocmask SIG_BLOCK");
         return;
     }
+
     if (sigprocmask(SIG_BLOCK, NULL, &cur) == -1) {
         perror("sigprocmask get mask");
         return;
     }
-    printf("sigprocmask(SIG_BLOCK, {SIGKILL,SIGSTOP}) tra ve %d (khong bao loi)\n", r);
+
+    printf("sigprocmask(SIG_BLOCK, {SIGKILL,SIGSTOP}) thanh cong\n");
     printf("Sau khi BLOCK: SIGKILL=%d, SIGSTOP=%d\n",
-           sigismember(&cur, SIGKILL), sigismember(&cur, SIGSTOP));
-    printf("Hai tin hieu SIGKILL va SIGSTOP khong the bi BLOCK (he thong lang le bo qua).\n");
+           sigismember(&cur, SIGKILL),
+           sigismember(&cur, SIGSTOP));
+
+    printf("Hai tin hieu SIGKILL va SIGSTOP khong the bi BLOCK.\n");
     printf("--------------------------------\n");
     fflush(stdout);
 }
@@ -90,6 +100,7 @@ int main(void) {
         perror("sigaction SIGUSR1");
         return 1;
     }
+
     sa.sa_handler = on_sigusr2;
     if (sigaction(SIGUSR2, &sa, NULL) == -1) {
         perror("sigaction SIGUSR2");
@@ -107,7 +118,8 @@ int main(void) {
         perror("sigprocmask SIG_BLOCK");
         return 1;
     }
-    printf("Da BLOCK SIGUSR1 va SIGUSR2 trong 15 giay. Hay gui SIGUSR1 va/hoac SIGUSR2 ngay bay gio!\n");
+
+    printf("Da BLOCK SIGUSR1 va SIGUSR2 trong 15 giay.\n");
     fflush(stdout);
 
     for (int i = 1; i <= 15; i++) {
@@ -116,20 +128,25 @@ int main(void) {
     }
 
     printf("Het 15 giay. sigsuspend(): chi mo SIGUSR1, SIGUSR2 van bi BLOCK...\n");
-    printf("(Neu SIGUSR1 da pending, no duoc giao ngay; neu chua, hay gui SIGUSR1 de danh thuc.)\n");
     fflush(stdout);
 
     wait_mask = old_set;
     sigaddset(&wait_mask, SIGUSR2);
     sigdelset(&wait_mask, SIGUSR1);
-    if (sigsuspend(&wait_mask) == -1 && errno != EINTR) {
-        perror("sigsuspend");
+
+    while (!handled_usr1) {
+        if (sigsuspend(&wait_mask) == -1 && errno != EINTR) {
+            perror("sigsuspend");
+            return 1;
+        }
     }
-    printf("sigsuspend() da tra ve (mask goc BLOCK duoc khoi phuc).\n");
+
+    printf("Da nhan SIGUSR1. sigsuspend() ket thuc.\n");
     print_pending("Sau sigsuspend");
 
-    printf("Go BLOCK cho ca SIGUSR1 va SIGUSR2 (SIG_UNBLOCK)...\n");
+    printf("Go BLOCK cho ca SIGUSR1 va SIGUSR2...\n");
     fflush(stdout);
+
     if (sigprocmask(SIG_UNBLOCK, &block_set, NULL) == -1) {
         perror("sigprocmask SIG_UNBLOCK");
         return 1;
@@ -137,7 +154,10 @@ int main(void) {
 
     sleep(1);
     print_pending("Sau khi UNBLOCK");
+
     printf("Tong so lan xu ly: SIGUSR1=%d, SIGUSR2=%d\n",
            (int)handled_usr1, (int)handled_usr2);
+
     return 0;
 }
+
